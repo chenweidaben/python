@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健澜科技 · AI医疗管理系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- ── 侧边栏 ──────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+                    <rect x="3" y="3" width="30" height="30" rx="6" stroke="white" stroke-width="2"/>
+                    <line x1="18" y1="9" x2="18" y2="27" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="9" y1="18" x2="27" y2="18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="3.5" fill="white"/>
+                </svg>
+            </div>
+            <h2>健澜科技</h2>
+            <p>AI 医疗管理平台</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+                <span class="icon">📊</span> <span>系统仪表盘</span>
+            </div>
+            <div class="nav-item" data-page="patients" onclick="navigateTo('patients')">
+                <span class="icon">👥</span> <span>患者管理</span>
+            </div>
+            <div class="nav-item" data-page="diagnostics" onclick="navigateTo('diagnostics')">
+                <span class="icon">🧠</span> <span>AI 诊断中心</span>
+            </div>
+            <div class="nav-item" data-page="equipment" onclick="navigateTo('equipment')">
+                <span class="icon">🔬</span> <span>医疗设备管理</span>
+            </div>
+            <div class="nav-item" data-page="appointments" onclick="navigateTo('appointments')">
+                <span class="icon">📅</span> <span>预约挂号管理</span>
+            </div>
+            <div class="nav-item" data-page="users" onclick="navigateTo('users')">
+                <span class="icon">👤</span> <span>用户管理</span>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="avatarChar">张</div>
+                <div>
+                    <div class="user-name" id="displayName">加载中...</div>
+                    <div class="user-role" id="displayRole"></div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">退出登录</button>
+        </div>
+    </aside>
+
+    <!-- ── 主内容 ──────────────────────────────── -->
+    <main class="main-content">
+
+        <!-- ═══ 仪表盘 ═══ -->
+        <div class="page active" id="page-dashboard">
+            <h1 class="page-title">📊 <span>系统仪表盘</span></h1>
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="stat-patients">0</div>
+                    <div class="stat-label">患者总数</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon">🧠</div>
+                    <div class="stat-value" id="stat-diagnostics">0</div>
+                    <div class="stat-label">AI诊断记录</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">🔬</div>
+                    <div class="stat-value" id="stat-equipment">0</div>
+                    <div class="stat-label">运行中设备</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="stat-appointments">0</div>
+                    <div class="stat-label">今日预约</div>
+                </div>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card"><h3>📈 AI诊断趋势（近7天）</h3>
+                    <canvas id="diagTrendChart"></canvas></div>
+                <div class="chart-card"><h3>🏥 科室预约分布</h3>
+                    <canvas id="deptChart"></canvas></div>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card"><h3>⚙️ 设备状态分布</h3>
+                    <canvas id="equipStatusChart" style="max-height:230px"></canvas></div>
+                <div class="chart-card"><h3>📝 近期操作日志</h3>
+                    <table><thead><tr><th>用户</th><th>操作</th><th>模块</th><th>时间</th></tr></thead>
+                        <tbody id="logTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <!-- ═══ 患者管理 ═══ -->
+        <div class="page" id="page-patients">
+            <h1 class="page-title">👥 <span>患者管理</span></h1>
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>患者列表</h3>
+                    <div class="actions">
+                        <input type="text" class="search-input" id="patientSearch" placeholder="搜索姓名/电话...">
+                        <button class="btn btn-primary" onclick="showAddPatient()">+ 新增患者</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead><tr><th>ID</th><th>姓名</th><th>性别</th><th>年龄</th><th>电话</th><th>血型</th><th>建档日期</th><th>操作</th></tr></thead>
+                        <tbody id="patientTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="patientPagination"></div>
+            </div>
+        </div>
+
+        <!-- ═══ AI诊断 ═══ -->
+        <div class="page" id="page-diagnostics">
+            <h1 class="page-title">🧠 <span>AI 诊断中心</span></h1>
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>诊断记录</h3>
+                    <div class="actions">
+                        <select id="diagStatusFilter" onchange="loadDiagnostics(1)" style="padding:8px 12px;border-radius:8px;font-size:13px;background:rgba(255,255,255,0.05);border:1px solid var(--border-color);color:#fff;outline:none">
+                            <option value="">全部状态</option>
+                            <option value="待审核">待审核</option>
+                            <option value="已确认">已确认</option>
+                            <option value="已驳回">已驳回</option>
+                            <option value="已归档">已归档</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="showAddDiag()">+ 新增诊断</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead><tr><th>ID</th><th>患者</th><th>检查类型</th><th>AI诊断结果</th><th>置信度</th><th>医生</th><th>状态</th><th>日期</th><th>操作</th></tr></thead>
+                        <tbody id="diagTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="diagPagination"></div>
+            </div>
+        </div>
+
+        <!-- ═══ 设备管理 ═══ -->
+        <div class="page" id="page-equipment">
+            <h1 class="page-title">🔬 <span>医疗设备管理</span></h1>
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>设备列表</h3>
+                    <div class="actions">
+                        <input type="text" class="search-input" id="equipSearch" placeholder="搜索设备...">
+                        <select id="equipStatusFilter" onchange="loadEquipment(1)" style="padding:8px 12px;border-radius:8px;font-size:13px;background:rgba(255,255,255,0.05);border:1px solid var(--border-color);color:#fff;outline:none">
+                            <option value="">全部状态</option>
+                            <option value="运行中">运行中</option>
+                            <option value="维护中">维护中</option>
+                            <option value="故障">故障</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="showAddEquip()">+ 新增设备</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead><tr><th>ID</th><th>设备名称</th><th>类型</th><th>科室</th><th>状态</th><th>位置</th><th>下次维护</th><th>操作</th></tr></thead>
+                        <tbody id="equipTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="equipPagination"></div>
+            </div>
+        </div>
+
+        <!-- ═══ 预约管理 ═══ -->
+        <div class="page" id="page-appointments">
+            <h1 class="page-title">📅 <span>预约挂号管理</span></h1>
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>预约列表</h3>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="showAddAppt()">+ 新增预约</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead><tr><th>ID</th><th>患者</th><th>医生</th><th>科室</th><th>日期</th><th>时段</th><th>类型</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody id="apptTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="apptPagination"></div>
+            </div>
+        </div>
+
+        <!-- ═══ 用户管理 ═══ -->
+        <div class="page" id="page-users">
+            <h1 class="page-title">👤 <span>用户管理</span></h1>
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>系统用户</h3>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="showAddUser()" id="btnAddUser">+ 新增用户</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead><tr><th>ID</th><th>用户名</th><th>姓名</th><th>角色</th><th>科室</th><th>邮箱</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+                        <tbody id="userTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══ 患者弹窗 ═══ -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal">
+            <h3 id="patientFormTitle">新增患者</h3>
+            <form id="patientForm">
+                <input type="hidden" id="patientEditId">
+                <div class="form-row">
+                    <div class="form-group"><label>姓名 *</label><input name="name" required></div>
+                    <div class="form-group"><label>性别 *</label><select name="gender" required><option value="男">男</option><option value="女">女</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>年龄 *</label><input name="age" type="number" required></div>
+                    <div class="form-group"><label>血型</label><select name="blood_type"><option value="">未知</option><option>A型</option><option>B型</option><option>AB型</option><option>O型</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>电话</label><input name="phone"></div>
+                    <div class="form-group"><label>身份证号</label><input name="id_card"></div>
+                </div>
+                <div class="form-group"><label>地址</label><input name="address"></div>
+                <div class="form-group"><label>过敏史</label><input name="allergies"></div>
+                <div class="form-group"><label>病史</label><textarea name="medical_history"></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>紧急联系人</label><input name="emergency_contact"></div>
+                    <div class="form-group"><label>紧急电话</label><input name="emergency_phone"></div>
+                </div>
+            </form>
+            <div class="modal-actions">
+                <button class="btn btn-sm" onclick="closeModal('patientModal')" style="background:rgba(255,255,255,0.05);color:var(--text-secondary)">取消</button>
+                <button class="btn btn-primary btn-sm" onclick="savePatient()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 患者详情弹窗 ═══ -->
+    <div class="modal-overlay" id="patientDetailModal">
+        <div class="modal">
+            <h3>📋 患者详情</h3>
+            <div id="patientDetailContent"></div>
+            <div class="modal-actions">
+                <button class="btn btn-sm" onclick="closeModal('patientDetailModal')" style="background:rgba(255,255,255,0.05);color:var(--text-secondary)">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ AI诊断弹窗 ═══ -->
+    <div class="modal-overlay" id="diagModal">
+        <div class="modal">
+            <h3>新增 AI 诊断</h3>
+            <form id="diagForm">
+                <div class="form-row">
+                    <div class="form-group"><label>患者ID *</label><input name="patient_id" type="number" required></div>
+                    <div class="form-group"><label>患者姓名 *</label><input name="patient_name" required></div>
+                </div>
+                <div class="form-group"><label>检查类型 *</label>
+                    <select name="study_type" required><option value="胸部CT">胸部CT</option><option value="颅脑MRI">颅脑MRI</option><option value="乳腺超声">乳腺超声</option><option value="心脏彩超">心脏彩超</option><option value="脊椎CT">脊椎CT</option><option value="冠脉CTA">冠脉CTA</option><option value="腹部CT平扫">腹部CT平扫</option><option value="膝关节MRI">膝关节MRI</option></select></div>
+                <div class="form-group"><label>AI诊断结果 *</label><textarea name="ai_result" required></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>置信度 (%) *</label><input name="confidence" type="number" min="0" max="100" step="0.1" value="95" required></div>
+                </div>
+                <div class="form-group"><label>影像发现</label><textarea name="findings"></textarea></div>
+            </form>
+            <div class="modal-actions">
+                <button class="btn btn-sm" onclick="closeModal('diagModal')" style="background:rgba(255,255,255,0.05);color:var(--text-secondary)">取消</button>
+                <button class="btn btn-primary btn-sm" onclick="saveDiag()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 设备弹窗 ═══ -->
+    <div class="modal-overlay" id="equipModal">
+        <div class="modal">
+            <h3 id="equipFormTitle">新增设备</h3>
+            <form id="equipForm">
+                <input type="hidden" id="equipEditId">
+                <div class="form-row">
+                    <div class="form-group"><label>设备名称 *</label><input name="name" required></div>
+                    <div class="form-group"><label>设备类型 *</label>
+                        <select name="device_type" required><option value="CT">CT</option><option value="MRI">MRI</option><option value="超声">超声</option><option value="DR">DR</option><option value="检验">检验</option><option value="急救">急救</option><option value="呼吸">呼吸</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>型号</label><input name="model_number"></div>
+                    <div class="form-group"><label>序列号</label><input name="serial_number"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>所属科室</label><input name="department"></div>
+                    <div class="form-group"><label>位置</label><input name="location"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>状态</label>
+                        <select name="status"><option value="运行中">运行中</option><option value="维护中">维护中</option><option value="故障">故障</option><option value="报废">报废</option></select></div>
+                    <div class="form-group"><label>负责人</label><input name="responsible_person"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>采购日期</label><input name="purchase_date" type="date"></div>
+                    <div class="form-group"><label>上次维护</label><input name="last_maintenance" type="date"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>下次维护</label><input name="next_maintenance" type="date"></div>
+                </div>
+                <div class="form-group"><label>备注</label><textarea name="notes"></textarea></div>
+            </form>
+            <div class="modal-actions">
+                <button class="btn btn-sm" onclick="closeModal('equipModal')" style="background:rgba(255,255,255,0.05);color:var(--text-secondary)">取消</button>
+                <button class="btn btn-primary btn-sm" onclick="saveEquip()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 预约弹窗 ═══ -->
+    <div class="modal-overlay" id="apptModal">
+        <div class="modal">
+            <h3>新增预约</h3>
+            <form id="apptForm">
+                <div class="form-row">
+                    <div class="form-group"><label>患者ID *</label><input name="patient_id" type="number" required></div>
+                    <div class="form-group"><label>患者姓名 *</label><input name="patient_name" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>医生 *</label><input name="doctor_name" required></div>
+                    <div class="form-group"><label>科室 *</label>
+                        <select name="department" required><option value="放射科">放射科</option><option value="超声科">超声科</option><option value="检验科">检验科</option><option value="心内科">心内科</option><option value="神经内科">神经内科</option><option value="骨科">骨科</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>预约日期 *</label><input name="appointment_date" type="date" required></div>
+                    <div class="form-group"><label>时段 *</label>
+                        <select name="time_slot" required><option value="08:00-09:00">08:00-09:00</option><option value="09:00-10:00">09:00-10:00</option><option value="10:00-11:00">10:00-11:00</option><option value="14:00-15:00">14:00-15:00</option><option value="15:00-16:00">15:00-16:00</option></select></div>
+                </div>
+                <div class="form-group"><label>预约类型</label><input name="type" value="普通门诊"></div>
+                <div class="form-group"><label>备注</label><textarea name="notes"></textarea></div>
+            </form>
+            <div class="modal-actions">
+                <button class="btn btn-sm" onclick="closeModal('apptModal')" style="background:rgba(255,255,255,0.05);color:var(--text-secondary)">取消</button>
+                <button class="btn btn-primary btn-sm" onclick="saveAppt()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 用户弹窗 ═══ -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <h3>新增用户</h3>
+            <form id="userForm">
+                <div class="form-row">
+                    <div class="form-group"><label>用户名 *</label><input name="username" required></div>
+                    <div class="form-group"><label>姓名 *</label><input name="real_name" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>密码</label><input name="password" type="password" placeholder="默认: 123456"></div>
+                    <div class="form-group"><label>角色 *</label>
+                        <select name="role" required><option value="医生">医生</option><option value="技师">技师</option><option value="护士">护士</option><option value="管理员">管理员</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>科室</label><input name="department"></div>
+                    <div class="form-group"><label>邮箱</label><input name="email"></div>
+                </div>
+                <div class="form-group"><label>电话</label><input name="phone"></div>
+            </form>
+            <div class="modal-actions">
+                <button class="btn btn-sm" onclick="closeModal('userModal')" style="background:rgba(255,255,255,0.05);color:var(--text-secondary)">取消</button>
+                <button class="btn btn-primary btn-sm" onclick="saveUser()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

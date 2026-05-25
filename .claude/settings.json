@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "Bash(curl -sL \"https://api.github.com/repos/Cheers3985/claude-code-collection\")",
+      "Bash(curl -sL \"https://api.github.com/search/repositories?q=claude-code-collection+Cheers3985\")",
+      "Bash(curl -sL \"https://api.github.com/search/repositories?q=claude-code-collection&sort=updated\")",
+      "Bash(/c/Python314/python -c ' *)",
+      "Bash(curl -sL \"https://api.github.com/repos/instructkr/claude-code\")",
+      "Bash(mkdir -p \"D:/CLAUDECODE_CHENWEN\" 2>&1 && echo \"Folder created\")",
+      "Bash(curl -L -o \"D:/CLAUDECODE_CHENWEN/repo.zip\" \"https://github.com/ultraworkers/claw-code/archive/refs/heads/main.zip\")",
+      "Bash(gh version *)",
+      "Bash(curl -L -o \"D:/CLAUDECODE_CHENWEN/repo.zip\" \"https://ghproxy.net/https://github.com/ultraworkers/claw-code/archive/refs/heads/main.zip\" --connect-timeout 10)",
+      "Bash(unzip -o repo.zip)",
+      "Bash(rm repo.zip)",
+      "Bash(cmd.exe //c \"C:\\\\Users\\\\lenovo\\\\.openclaw\\\\create-task.bat\")",
+      "Bash(cmd.exe //c \"schtasks /query /tn \\\\\"OpenClaw Gateway\\\\\" 2>&1\")",
+      "Bash(cmd.exe //c \"schtasks /query /fo LIST /v 2>&1 | findstr /i openclaw\")",
+      "Bash(powershell.exe -Command '$action = New-ScheduledTaskAction -Execute \"C:\\\\Users\\\\lenovo\\\\.openclaw\\\\gateway.cmd\"; $trigger = New-ScheduledTaskTrigger -AtLogon; $principal = New-ScheduledTaskPrincipal -UserId \"$env:USERNAME\" -LogonType Interactive -RunLevel Limited; $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 3 -RestartInterval \\(New-TimeSpan -Minutes 1\\); Register-ScheduledTask -TaskName \"OpenClaw Gateway\" -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force')",
+      "Bash(powershell.exe -Command 'Get-ScheduledTask -TaskName \"OpenClaw Gateway\" -ErrorAction SilentlyContinue | Select-Object TaskName, TaskPath, State')",
+      "Bash(powershell.exe -Command 'Get-ScheduledTask -TaskPath \"\\\\\" -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -like \"*openclaw*\" -or $_.TaskName -like \"*OpenClaw*\" } | Select-Object TaskName, TaskPath, State')"
+    ],
+    "additionalDirectories": [
+      "D:\\"
+    ]
+  }
+}

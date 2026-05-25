@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健澜科技 - AI医疗管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #0d1b3e 30%, #0a1628 60%, #0c1f3f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        /* 背景动画粒子 */
+        .bg-particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(60,160,255,0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+        /* 网格线 */
+        .grid-bg {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image:
+                linear-gradient(rgba(60,140,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(60,140,255,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        /* 登录容器 */
+        .login-container {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(60,150,255,0.2);
+            border-radius: 24px;
+            padding: 50px 45px;
+            width: 440px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 80px rgba(60,140,255,0.04);
+        }
+        .login-header { text-align: center; margin-bottom: 40px; }
+        .login-header .logo-icon {
+            width: 64px; height: 64px; margin: 0 auto 18px;
+            background: linear-gradient(135deg, #1a6dff, #00c6ff);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 30px rgba(30,120,255,0.4);
+        }
+        .login-header .logo-icon svg { width: 36px; height: 36px; }
+        .login-header h1 { color: #fff; font-size: 26px; font-weight: 600; letter-spacing: 3px; }
+        .login-header p { color: rgba(180,210,255,0.7); font-size: 13px; margin-top: 8px; letter-spacing: 2px; }
+        .form-group { margin-bottom: 22px; }
+        .form-group label { display: block; color: rgba(180,210,255,0.8); font-size: 13px; margin-bottom: 8px; letter-spacing: 1px; }
+        .form-group input {
+            width: 100%; padding: 14px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(60,150,255,0.25);
+            border-radius: 12px;
+            color: #fff; font-size: 15px;
+            outline: none; transition: all 0.3s;
+        }
+        .form-group input:focus {
+            border-color: rgba(60,160,255,0.6);
+            box-shadow: 0 0 20px rgba(30,120,255,0.15);
+            background: rgba(255,255,255,0.1);
+        }
+        .form-group input::placeholder { color: rgba(180,200,255,0.3); }
+        .btn-login {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, #1a6dff, #0080ff);
+            border: none; border-radius: 12px;
+            color: #fff; font-size: 16px; font-weight: 600;
+            cursor: pointer; letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 6px 25px rgba(0,100,255,0.3);
+            margin-top: 8px;
+        }
+        .btn-login:hover {
+            background: linear-gradient(135deg, #2080ff, #0090ff);
+            box-shadow: 0 8px 35px rgba(0,120,255,0.45);
+            transform: translateY(-1px);
+        }
+        .login-footer { text-align: center; margin-top: 25px; }
+        .login-footer p { color: rgba(180,210,255,0.5); font-size: 12px; }
+        .error-msg { color: #ff4d5a; text-align: center; font-size: 13px; min-height: 20px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="bg-particles" id="particles"></div>
+    <div class="grid-bg"></div>
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo-icon">
+                <svg viewBox="0 0 36 36" fill="none">
+                    <rect x="2" y="2" width="32" height="32" rx="6" stroke="white" stroke-width="2"/>
+                    <line x1="18" y1="8" x2="18" y2="28" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="8" y1="18" x2="28" y2="18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="4" fill="white"/>
+                </svg>
+            </div>
+            <h1>健澜科技</h1>
+            <p>AI 医 疗 管 理 系 统</p>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="username" placeholder="请输入用户名" value="admin" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="password" placeholder="请输入密码" value="admin123" autocomplete="off">
+            </div>
+            <button type="submit" class="btn-login">登 录 系 统</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </form>
+        <div class="login-footer">
+            <p>© 2025 健澜科技 Jianlan Tech. All Rights Reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // 背景粒子
+        (function() {
+            const c = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.width = p.style.height = (1 + Math.random() * 4) + 'px';
+                p.style.animationDuration = (8 + Math.random() * 20) + 's';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                c.appendChild(p);
+            }
+        })();
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/';
+                } else {
+                    document.getElementById('errorMsg').textContent = data.message || '登录失败';
+                }
+            } catch (err) {
+                document.getElementById('errorMsg').textContent = '网络错误，请重试';
+            }
+        });
+    </script>
+</body>
+</html>
